@@ -4,7 +4,7 @@
 
 ## 安装和启动
 
-安装 Python 3.10 以上版本（Windows 安装时勾选 **Add Python to PATH**）。下载本仓库 ZIP 并解压，在解压目录的终端执行：
+安装 Python 3.10 以上版本（Windows 安装时勾选 **Add Python to PATH**）。下载 `visual-novel` 仓库 ZIP 并解压，进入其中的 `tools/game-file-inspector` 目录，在该目录的终端执行：
 
 ```powershell
 python -m gamefile.gui
