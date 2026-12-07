@@ -15,6 +15,7 @@ python -m gamefile.gui
 ```powershell
 python -m gamefile --help
 python -m gamefile inspect "D:\Games\Game\script.ks" --language ja
+python -m gamefile scan "D:\Games\Game" --limit 300
 python -m gamefile decode "D:\Games\Game\script.ks" --encoding cp932 -o "D:\Games\script_utf8.txt"
 python -m gamefile strings "D:\Games\Game\DATA\EGA_010.HXP" --language ja
 python -m gamefile list "D:\Games\Game\data.zip"
@@ -50,6 +51,7 @@ python -m gamefile decode "D:\Games\Game\data.zip" --member "scenario/start.txt"
 ## 限制和安全
 
 - 分析／字符串扫描最多读入前 2 MiB；输出带 `truncated` 标记。完整文本导出最多 64 MiB，超过会明确报错。
+- 目录扫描默认至多 100 个普通文件（可设为 1～1000），不跟随符号链接，报告扩展名统计、已识别类型和扫描截断状态。
 - 压缩包成员最多读取 8 MiB，并拒绝异常压缩比；无路径解压。ZIP 加密成员不能读取。
 - 自动编码判断不能保证日文与中文都准确，尤其是短文本、纯 ASCII、混合编码、错误校验码和二进制中的偶然文字。手动试不同候选，保留原文件。
 - 这个工具用于分析自己有权访问的游戏文件；不会绕过 DRM 或复制加密资源。

@@ -218,6 +218,40 @@ def inspect_file(path: str | Path, language: str = "auto") -> dict:
     return {"path": str(path), "name": path.name, "size": size, "sample_bytes": len(head), "sample_sha256": hashlib.sha256(head).hexdigest(), "format": kind, "capability": capability, "details": details, "truncated": size > len(head)}
 
 
+def inspect_directory(root: str | Path, language: str = "auto", limit: int = 100) -> dict:
+    """Inventory game files recursively, with a cap and no symlink traversal."""
+    import os
+
+    root = Path(root)
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("Choose a regular directory")
+    if not 1 <= limit <= 1000:
+        raise ValueError("limit must be 1..1000")
+    files, errors, extensions = [], [], {}
+    count = 0
+    truncated = False
+    for folder, dirs, names in os.walk(root, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not (Path(folder) / d).is_symlink())
+        for name in sorted(names):
+            candidate = Path(folder) / name
+            if candidate.is_symlink() or not candidate.is_file():
+                continue
+            if count >= limit:
+                truncated = True
+                break
+            count += 1
+            try:
+                info = inspect_file(candidate, language)
+                files.append({"path": str(candidate.relative_to(root)), "size": info["size"], "format": info["format"], "capability": info["capability"]})
+                ext = candidate.suffix.lower() or "[no extension]"
+                extensions[ext] = extensions.get(ext, 0) + 1
+            except (OSError, ValueError, zipfile.BadZipFile, tarfile.TarError) as exc:
+                errors.append({"path": str(candidate.relative_to(root)), "error": str(exc)})
+        if truncated:
+            break
+    return {"root": str(root), "scanned": count, "truncated": truncated, "extensions": extensions, "files": files, "errors": errors}
+
+
 def export_text(source: str | Path, target: str | Path, encoding: str = "auto", language: str = "auto", member: str | None = None) -> dict:
     source, target = Path(source), Path(target)
     if source.resolve() == target.resolve():

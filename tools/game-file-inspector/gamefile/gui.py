@@ -5,7 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .core import MAX_PREVIEW, decode_bytes, export_text, inspect_file, read_member, recover_mojibake, scan_strings
+from .core import MAX_PREVIEW, decode_bytes, export_text, inspect_directory, inspect_file, read_member, recover_mojibake, scan_strings
 
 
 class Inspector(tk.Tk):
@@ -25,6 +25,7 @@ class Inspector(tk.Tk):
         toolbar.pack(fill="x")
         ttk.Entry(toolbar, textvariable=self.path).pack(side="left", expand=True, fill="x")
         ttk.Button(toolbar, text="选择文件", command=self.open_file).pack(side="left", padx=4)
+        ttk.Button(toolbar, text="扫描游戏目录", command=self.open_folder).pack(side="left", padx=4)
         ttk.Button(toolbar, text="分析", command=self.inspect).pack(side="left")
         settings = ttk.Frame(self, padding=(8, 0, 8, 8))
         settings.pack(fill="x")
@@ -70,6 +71,11 @@ class Inspector(tk.Tk):
 
     def inspect(self):
         self._run(lambda: self._show(json.dumps(inspect_file(self.path.get(), self.language.get()), ensure_ascii=False, indent=2), "只读分析：前 2 MiB；压缩包仅列目录"))
+
+    def open_folder(self):
+        folder = filedialog.askdirectory()
+        if folder:
+            self._run(lambda: self._show(json.dumps(inspect_directory(folder, self.language.get()), ensure_ascii=False, indent=2), "目录扫描默认最多 100 个文件；查看命令行 --limit 可调整"))
 
     def _bytes(self):
         if self.member.get():

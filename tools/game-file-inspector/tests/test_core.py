@@ -4,7 +4,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from gamefile.core import decode_bytes, export_text, inspect_file, list_entries, read_member, recover_mojibake, scan_strings
+from gamefile.core import decode_bytes, export_text, inspect_directory, inspect_file, list_entries, read_member, recover_mojibake, scan_strings
 
 
 class CoreTests(unittest.TestCase):
@@ -45,6 +45,15 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(report["capability"], "preview")
             self.assertIn("not verified", report["format"])
             self.assertTrue(scan_strings(path.read_bytes(), language="ja"))
+
+    def test_directory_limit_and_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.ks").write_bytes("会話を続ける".encode("cp932"))
+            (root / "b.ks").write_bytes(b"hello")
+            report = inspect_directory(root, "ja", limit=1)
+            self.assertTrue(report["truncated"])
+            self.assertEqual(report["scanned"], 1)
 
 
 if __name__ == "__main__":

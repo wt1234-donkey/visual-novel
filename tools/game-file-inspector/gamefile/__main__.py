@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from .core import MAX_PREVIEW, decode_bytes, export_text, inspect_file, list_entries, read_member, recover_mojibake, scan_strings
+from .core import MAX_PREVIEW, export_text, inspect_directory, inspect_file, list_entries, recover_mojibake, scan_strings
 
 
 def main(argv=None):
@@ -14,6 +14,10 @@ def main(argv=None):
     inspect = sub.add_parser("inspect", help="identify and show bounded metadata")
     inspect.add_argument("path", type=Path)
     inspect.add_argument("--language", choices=("auto", "ja", "zh"), default="auto")
+    scan = sub.add_parser("scan", help="inventory a game directory (read only)")
+    scan.add_argument("path", type=Path)
+    scan.add_argument("--language", choices=("auto", "ja", "zh"), default="auto")
+    scan.add_argument("--limit", type=int, default=100)
     listing = sub.add_parser("list", help="list ZIP or TAR members")
     listing.add_argument("path", type=Path)
     strings = sub.add_parser("strings", help="scan printable runs with byte offsets")
@@ -37,6 +41,8 @@ def main(argv=None):
     try:
         if args.command == "inspect":
             result = inspect_file(args.path, args.language)
+        elif args.command == "scan":
+            result = inspect_directory(args.path, args.language, args.limit)
         elif args.command == "list":
             result = list_entries(args.path)
         elif args.command == "strings":
